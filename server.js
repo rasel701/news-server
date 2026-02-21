@@ -5,9 +5,10 @@ const fetchNewsTask = require("./src/services/news.services");
 const cron = require("node-cron");
 
 connectedDB();
-fetchNewsTask();
+// fetchNewsTask();
 
-cron.schedule("0 * * * *", fetchNewsTask);
+// news update every hour
+cron.schedule("0 */6 * * *", fetchNewsTask);
 app.listen(3000, (req, res) => {
   console.log("Server is running");
 });

@@ -1,5 +1,16 @@
 const News = require("../models/news.model");
 
+const getAllNews = async (req, res) => {
+  try {
+    const news = await News.find().sort({ pubDate: -1 });
+    res.status(200).json(news);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching news from DB" });
+  } finally {
+    console.log("getAllNews function executed");
+  }
+};
+
 const getNews = async (req, res) => {
   try {
     const {
@@ -17,11 +28,11 @@ const getNews = async (req, res) => {
       filter.category = { $in: category.split(",") };
     }
 
-    // ২. ভাষা ও দেশ
+    // language and country filter
     if (language) filter.language = language;
     if (country) filter.country = { $in: [country] };
 
-    // ৩. লেখক/সৃষ্টিকর্তা ফিল্টার
+    // creator filter
     if (creator) {
       filter.creator = { $in: [creator] };
     }
@@ -43,4 +54,17 @@ const getNews = async (req, res) => {
   }
 };
 
-module.exports = { getNews };
+const singleNews = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const news = await News.findOne({ _id: id });
+    if (!news) {
+      return res.status(404).json({ message: "News article not found" });
+    }
+    res.status(200).json(news);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching news from DB" });
+  }
+};
+
+module.exports = { getNews, getAllNews, singleNews };
